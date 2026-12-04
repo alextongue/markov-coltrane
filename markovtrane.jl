@@ -8,7 +8,7 @@ using Random
 using SparseArrays
 #using GraphMakie
 #using CairoMakie
-#using GraphPlot
+using GraphPlot
 MIDIMAX = 128
 
 #####################################################################
@@ -213,55 +213,50 @@ Printf.@printf("MIDI output written to: %s\n", outpath)
 #####################################################################
 
 ## Distribution of Collected N-Grams
-fig1 = PyPlot.figure()
+fig1 = PyPlot.figure(figsize=(10,6),dpi=150)
 PyPlot.plot(1:size(markov2D_notes)[1], markov2D_notes[:,4])
-display(fig1)
 PyPlot.ylabel("Occurrences")
 PyPlot.xlabel("Sequence Index (flattened)")
 PyPlot.title("N-Gram Summary")
 display(fig1)
 
-## Plot 3D Slice (unnormalized)
-fig2 = PyPlot.figure()
-ax = Axes3D(fig2)
-PyPlot.plot_surface(1:MIDIMAX, 1:MIDIMAX, slice_xy, cmap="inferno")
-ax.view_init(elev=40,azim=250)
-ax.w_xaxis.set_pane_color((.30, .30, .30, 1))
-ax.w_yaxis.set_pane_color((.30, .30, .30, 1))
-ax.w_zaxis.set_pane_color((.30, .30, .30, 1))
+## Plot 3D Slices 
+# (unnormalized)
+fig2 = PyPlot.figure(figsize=(11,6),dpi=150)
+ax = fig2.add_subplot(121, projection="3d")
+PyPlot.plot_surface(1:MIDIMAX, 1:MIDIMAX, slice_xy, cmap="jet")
+ax.view_init(elev=40,azim=260)
 PyPlot.xlim((0,MIDIMAX))
 PyPlot.ylim((0,MIDIMAX))
 PyPlot.xlabel("Start Note")
 PyPlot.ylabel("End Note")
 PyPlot.title("Note 1-2 (Histogram)")
-display(fig2)
 
-## Plot 3D Slice (normalized)
-fig3 = PyPlot.figure()
-ax = Axes3D(fig3)
-PyPlot.plot_surface(1:MIDIMAX, 1:MIDIMAX, slice_xy_norm, cmap="inferno")
-ax.view_init(elev=40,azim=250)
-ax.w_xaxis.set_pane_color((.30, .30, .30, 1))
-ax.w_yaxis.set_pane_color((.30, .30, .30, 1))
-ax.w_zaxis.set_pane_color((.30, .30, .30, 1))
+# (normalized)
+ax = fig2.add_subplot(122, projection="3d")
+PyPlot.plot_surface(1:MIDIMAX, 1:MIDIMAX, slice_xy_norm, cmap="jet")
+ax.view_init(elev=40,azim=260)
 PyPlot.xlim((0,MIDIMAX))
 PyPlot.ylim((0,MIDIMAX))
 PyPlot.xlabel("Start Note")
 PyPlot.ylabel("End Note")
 PyPlot.title("Note 1-2 (PMF Normalized)")
-display(fig3)
+display(fig2)
 
 ## Scatterplot 4D
 sparseseqs = markov2D_notes[findall(!iszero, markov2D_notes[:,4]),:]
 
-fig4 = PyPlot.figure()
-ax = Axes3D(fig4)
-ax.scatter(sparseseqs[:,1], sparseseqs[:,2], sparseseqs[:,3], c=sparseseqs[:,4]./maximum(sparseseqs[:,4]), edgecolors="none", marker=".", alpha=0.4, cmap="hot")
-#ax.w_xaxis.set_pane_color((0, 0, 0, 1))
-#ax.w_yaxis.set_pane_color((0, 0, 0, 1))
-#ax.w_zaxis.set_pane_color((0, 0, 0, 1))
-ax.view_init(elev=20,azim=260)
-plt.xlabel("Note 1")
-plt.ylabel("Note 2")
+fig4 = PyPlot.figure(figsize=(20,6),dpi=150)
+#plt.axis("off")
+#ax = Axes3D(fig4)
+ax = fig4.add_subplot(projection="3d")
+handle = ax.scatter(sparseseqs[:,1], sparseseqs[:,2], sparseseqs[:,3], c=sparseseqs[:,4]./maximum(sparseseqs[:,4]), edgecolors="none", marker=".", alpha=0.4, cmap="hot")
+ax.view_init(elev=20,azim=130) 
+#plt.xlim((0,120))
+#plt.ylim((0,120))
+fig4.colorbar(handle, ax=ax)
+ax.set_xlabel("Note 1")
+ax.set_ylabel("Note 2")
+ax.set_zlabel("Note 3")
 plt.title("Note 1-2-3 (Histogram)")
 display(fig4)
